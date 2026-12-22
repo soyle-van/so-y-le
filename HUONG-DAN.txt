@@ -1,0 +1,38 @@
+SỔ Ý LỄ — ỨNG DỤNG MIỄN PHÍ (iPhone + MacBook)
+
+Trong thư mục này:
+  index.html, sw.js, manifest.webmanifest, icon-*.png   → ứng dụng
+  firebase-config.js                                     → nơi dán cấu hình Firebase (bước 4)
+  firestore.rules                                        → luật bảo mật, dán vào Firebase (bước 3)
+
+KHÔNG tải tệp sao lưu (.json) lên GitHub — tệp đó chứa tên các linh hồn và người xin.
+
+A. FIREBASE (lưu và đồng bộ dữ liệu — miễn phí)
+ 1. Vào console.firebase.google.com, đăng nhập Gmail → Tạo dự án (Create project), đặt tên "so-y-le", tắt Google Analytics.
+ 2. Build → Authentication → Get started → Email/Password → Bật (Enable) → Save.
+ 3. Build → Firestore Database → Create database → chọn vùng asia-southeast1 (Singapore) → Production mode.
+    Mở thẻ Rules, xoá hết, dán nội dung tệp firestore.rules → Publish.
+ 4. Bánh răng ⚙ → Project settings → Your apps → biểu tượng </> (Web) → đặt tên "So Y Le" → Register.
+    Firebase hiện đoạn  const firebaseConfig = { apiKey: "...", ... };
+    Chép phần { ... } dán thay vào tệp firebase-config.js.
+
+B. GITHUB PAGES (đặt ứng dụng lên mạng — miễn phí)
+ 5. Vào github.com, tạo tài khoản. Bấm + → New repository → tên "so-y-le" → Public → Create.
+ 6. Bấm "uploading an existing file" → kéo thả tất cả tệp trong thư mục này (trừ tệp .json) → Commit changes.
+    (Nếu quên dán cấu hình ở bước 4: mở tệp firebase-config.js trên GitHub, bấm biểu tượng bút chì để sửa trực tiếp.)
+ 7. Settings → Pages → Source: Deploy from a branch → Branch: main, thư mục / (root) → Save.
+    Đợi 1–2 phút, địa chỉ ứng dụng là:  https://TEN-TAI-KHOAN.github.io/so-y-le/
+ 8. Quay lại Firebase → Authentication → Settings → Authorized domains → Add domain → TEN-TAI-KHOAN.github.io
+
+C. CÀI LÊN MÁY
+ iPhone: mở địa chỉ trên bằng Safari → nút Chia sẻ → Thêm vào MH chính → Thêm.
+ MacBook: mở bằng Safari → menu Tệp (File) → Thêm vào Dock (Add to Dock).
+ Lần đầu: bấm chấm trạng thái cạnh tiêu đề → Tạo tài khoản mới (email + mật khẩu).
+ Máy thứ hai: bấm chấm trạng thái → Đăng nhập cùng tài khoản đó.
+
+D. ĐƯA DỮ LIỆU CŨ VÀO
+ Trên một máy đã đăng nhập: kéo xuống mục Dữ liệu → Nhập từ tệp sao lưu → chọn tệp so-y-le-sao-luu.json.
+ (iPhone: lưu tệp vào ứng dụng Tệp/iCloud Drive trước.) Máy kia sẽ tự có dữ liệu.
+
+E. SAO LƯU ĐỊNH KỲ
+ Mục Dữ liệu → Sao lưu ra tệp: tải một tệp .json dự phòng, nên làm mỗi tháng một lần.
