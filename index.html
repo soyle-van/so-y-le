@@ -163,21 +163,23 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}tfoot td{font-weig
 <style>
 #lim{position:fixed;inset:0;z-index:10;background:rgba(10,12,20,.5);display:grid;place-items:center;padding:16px}#lim[hidden]{display:none}
 #lim .box{background:var(--bg);border-radius:16px;padding:18px;width:min(480px,100%);display:grid;gap:12px}#lim h2{font:700 21px/1.2 Lora,Georgia,serif;margin:0;color:var(--red)}#lim p{margin:0;line-height:1.5}#lim label{display:grid;gap:4px;font-weight:500;font-size:14px}
-#dlg{position:fixed;inset:0;z-index:9;background:rgba(10,12,20,.5);display:grid;place-items:center;padding:16px}
+
 #dlg[hidden]{display:none}
-#dlg form{background:var(--bg);border-radius:16px;padding:18px;width:min(520px,100%);display:grid;gap:12px;max-height:100%;overflow:auto}
-#dlg h2{font:700 22px/1.2 Lora,Georgia,serif;margin:0}#dlg label{display:grid;gap:4px;font-weight:500;font-size:14px}
+
+
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #toast[hidden]{display:none}#toast button{background:none;border:0;color:#e0b54f;font-weight:600}
 </style>
-<div id="dlg" hidden><form id="ef" autocomplete="off"><h2>Sửa ý lễ</h2>
-<label>Ý lễ / tên linh hồn<textarea id="ei" rows="2" required></textarea></label>
-<label>Người xin<input id="en"></label>
-<input id="ea" type="hidden"><label>Ngày nhận (tính vào tháng)<input type="date" id="er"></label>
-<label>Ngày dự định dâng<input type="date" id="ed"></label>
-<label>Ghi chú<input id="eo" placeholder="Ví dụ: SĐT, chuyển cho cha …"></label>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit" style="flex:1">Lưu</button><button type="button" id="ec">Hủy</button><button type="button" id="ex" style="color:var(--red)">Xóa</button></div>
-</form></div>
+<div class="sheet" id="dlg" hidden role="dialog" aria-labelledby="edh">
+<div class="shh"><button type="button" id="ec">Hủy</button><b id="edh">Sửa ý lễ</b><button type="submit" form="ef" id="esave">Lưu</button></div>
+<form class="add" id="ef" autocomplete="off">
+<div class="grp"><label class="frow top"><span>Ý lễ</span><textarea id="ei" rows="1" required aria-label="Ý lễ"></textarea></label><label class="frow"><span>Người xin</span><input id="en" placeholder="Không bắt buộc" aria-label="Người xin"></label></div>
+<div class="grp" style="margin-top:18px"><label class="frow"><span>Ngày nhận</span><input type="date" id="er" aria-label="Ngày nhận"></label><label class="frow"><span>Ngày dự định</span><input type="date" id="ed" aria-label="Ngày dự định dâng"></label></div>
+<p class="foot">Ngày nhận quyết định ý lễ được tính vào tháng nào.</p>
+<div class="grp" style="margin-top:18px"><label class="frow"><span>Ghi chú</span><input id="eo" placeholder="SĐT, chuyển cho cha…" aria-label="Ghi chú"></label></div>
+<div class="grp" style="margin-top:26px"><button type="button" class="lgb red" id="ex" style="text-align:center">Xóa ý lễ</button></div>
+<input id="ea" type="hidden">
+</form></div><div class="scrim" id="dscrim"></div>
 <div id="lim" role="dialog" aria-modal="true" aria-labelledby="limh" hidden><div class="box"><h2 id="limh">Mỗi ngày chỉ 1 bổng lễ</h2><p id="limt"></p>
 <label>Ý lễ này đã dâng vào ngày<input type="date" id="limd"></label><p id="lime" class="cap bad"></p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="limok" style="flex:1">Ghi vào ngày này</button><button id="limno">Hủy — để ở Chưa dâng</button></div></div></div>
@@ -222,7 +224,7 @@ header h1{font-size:34px;font-weight:700;color:var(--ink)}header h1 span{color:v
 input,textarea,select{border-radius:10px}
 .pri{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}
 #toast{background:rgba(28,28,30,.92);color:#fff;border-radius:14px}#toast button{color:#64d2ff}
-#dlg form,#lim .box{background:var(--card)}
+#lim .box{background:var(--card)}
 .tools button{background:var(--card);border:0}
 .cap.amb{background:var(--redbg)}
 
@@ -528,6 +530,15 @@ body.modal{position:fixed;left:0;right:0;overflow:hidden;width:100%}
 #lgmsg:empty{display:none}
 #login{z-index:60}
 #sync{cursor:pointer}
+/* edit sheet = same iOS form as add sheet */
+#esave{justify-self:end;border:0;background:none;color:var(--blue);font-weight:600;font-size:17px;padding:0 4px;min-height:40px}
+#esave:disabled{color:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3))}
+#dlg{z-index:30}
+.scrim{display:none;position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.32)}
+#dlg:not([hidden])+.scrim{display:block}
+#dlg .frow span{width:118px}
+#ex[data-arm]{font-weight:600}
+
 .shh>button:first-child{justify-self:start;font-weight:400}
 .grp .lgb+.lgb{border-top:.5px solid var(--line)}
 </style>
@@ -773,9 +784,9 @@ rows.push(['Cộng',rows.length-1+' ý lễ','','','','']);const t=rows.map(x=>x
 const ok=()=>{const o=b.textContent;b.textContent='Đã chép '+(showAll?'':mlabel(mon).toLowerCase()+' ')+'— dán vào Excel';setTimeout(()=>render(),1800)};
 const fb=()=>{const o=$('#out');o.hidden=false;o.value=t;o.focus();o.select()};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(err){fb()}});
 
-function openEdit(id){editId=id;setOpen(null);const r=recs[id];$('#ei').value=r.intent||'';$('#en').value=r.name||'';$('#ed').value=r.date||'';$('#eo').value=r.note||'';$('#ea').value=r.amt?Number(r.amt).toLocaleString('vi-VN'):'';$('#er').value=recvOf(r);$('#ex').textContent='Xóa';delete $('#ex').dataset.arm;$('#dlg').hidden=false;$('#ei').focus()}
+function openEdit(id){editId=id;setOpen(null);const r=recs[id];$('#ei').value=r.intent||'';$('#en').value=r.name||'';$('#ed').value=r.date||'';$('#eo').value=r.note||'';$('#ea').value=r.amt?Number(r.amt).toLocaleString('vi-VN'):'';$('#er').value=recvOf(r);$('#ex').textContent='Xóa ý lễ';delete $('#ex').dataset.arm;$('#dlg').hidden=false;$('#esave').disabled=false;setTimeout(()=>{const t=$('#ei');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'},0)}
 $('#ec').addEventListener('click',()=>{$('#dlg').hidden=true});
-$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').hidden=true});
+$('#dscrim').addEventListener('click',()=>{$('#dlg').hidden=true});{const t=$('#ei');t.addEventListener('input',()=>{t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px';$('#esave').disabled=!t.value.trim()})}
 $('#ef').addEventListener('submit',e=>{e.preventDefault();const r=recs[editId];if(!r)return;const t=$('#ei').value.trim();if(!t)return;Object.assign(r,{intent:t,name:$('#en').value.trim(),amt:num($('#ea').value),recv:$('#er').value||recvOf(r),date:$('#ed').value,note:$('#eo').value.trim()});put(r);$('#dlg').hidden=true;toast('Đã lưu')});
 $('#ex').addEventListener('click',()=>{const b=$('#ex');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Bấm lần nữa để xóa';return}const r=recs[editId];if(!r)return;const cp=JSON.parse(JSON.stringify(r));del(r.id);$('#dlg').hidden=true;toast('Đã xóa ý lễ',()=>put(cp))});
 
