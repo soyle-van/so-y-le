@@ -95,7 +95,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}tfoot td{font-weig
 <div class="nav" id="nav" aria-hidden="true"><b>Sổ Ý Lễ</b></div>
 <header><div class="wrap"><div class="eyebrow" id="eyebrow"></div><h1>Sổ <span>Ý Lễ</span></h1><div id="sync">Đang mở…</div></div></header>
 <div class="wrap">
-<div class="mbar"><button id="mp" aria-label="Tháng trước">‹</button><b id="ml"></b><button id="mn" aria-label="Tháng sau">›</button><button id="mall" aria-pressed="false" hidden>Tất cả</button></div>
+<div class="mbar"><button id="mp" aria-label="Tháng trước">‹</button><b id="ml"></b><button id="mn" aria-label="Tháng sau">›</button><button id="mall" aria-pressed="false" hidden>Tất cả</button></div><p id="histnote" hidden style="text-align:center;font-size:13px;color:var(--mut);margin:2px 0 6px"></p>
 <div class="mcard"><div class="sum" id="sum"></div>
 <div class="hero" id="hero"><div class="rw"><svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="52" class="trk"/><circle id="rO" cx="60" cy="60" r="52" class="rO" pathLength="100" stroke-dasharray="0 100"/><circle cx="60" cy="60" r="37" class="trk"/><circle id="rI" cx="60" cy="60" r="37" class="rI" pathLength="100" stroke-dasharray="0 100"/></svg><div class="hc"><b id="hv">0</b></div></div>
 <div class="lg"><div><i class="dO"></i>Đã dâng<span><b id="lgD">0</b>/<em id="lgC">23</em></span></div><div><i class="dI"></i>SJ<span><b id="lgS">0</b>/<em>8</em></span></div><div><i class="dN"></i>Nhận<span><b id="lgN">0</b></span></div><span hidden><b id="lgP">0</b></span></div></div>
@@ -530,6 +530,11 @@ body.modal{position:fixed;left:0;right:0;overflow:hidden;width:100%}
 #lgmsg:empty{display:none}
 #login{z-index:60}
 #sync{cursor:pointer}
+#sync.named span{display:inline!important;color:var(--ink);font-size:13px;font-weight:500;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sync{padding:5px 4px 5px 10px;border-radius:14px}
+#sync:active{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08))}
+#lgname{text-align:left}
+
 /* edit sheet = same iOS form as add sheet */
 #esave{justify-self:end;border:0;background:none;color:var(--blue);font-weight:600;font-size:17px;padding:0 4px;min-height:40px}
 #esave:disabled{color:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3))}
@@ -548,7 +553,7 @@ body.modal{position:fixed;left:0;right:0;overflow:hidden;width:100%}
 <form id="lgf" autocomplete="on"><div class="grp"><label class="frow"><span>Email</span><input id="lge" type="email" autocomplete="username" required placeholder="ten@gmail.com"></label><label class="frow"><span>Mật khẩu</span><input id="lgp" type="password" autocomplete="current-password" required minlength="6" placeholder="Ít nhất 6 ký tự"></label></div>
 <p class="foot" id="lgmsg" role="status"></p>
 <div class="grp" style="margin-top:18px"><button class="lgb" type="submit" data-a="in">Đăng nhập</button><button class="lgb" type="submit" data-a="up">Tạo tài khoản mới</button><button class="lgb" type="button" id="lgr">Quên mật khẩu</button></div></form></div>
-<div id="lgin" hidden><div class="grp"><div class="frow"><span>Tài khoản</span><b id="lgwho" style="font-weight:400;overflow:hidden;text-overflow:ellipsis"></b></div></div><div class="grp" style="margin-top:18px"><button class="lgb red" type="button" id="lgo">Đăng xuất</button></div><p class="foot">Đăng xuất chỉ ngừng đồng bộ trên máy này; dữ liệu trên mạng vẫn còn.</p></div>
+<div id="lgin" hidden><div class="grp"><label class="frow"><span>Tên hiển thị</span><input id="lgname" maxlength="40" placeholder="Ví dụ: Văn Cương, SJ" enterkeyhint="done" aria-label="Tên hiển thị"></label><div class="frow"><span>Email</span><b id="lgwho" style="font-weight:400;overflow:hidden;text-overflow:ellipsis;color:var(--mut)"></b></div><div class="frow"><span>Trạng thái</span><b id="lgstat" style="font-weight:400;color:var(--mut);font-size:15px"></b></div></div><p class="foot">Tên hiển thị hiện ở góc phải trên cùng, trên mọi máy đăng nhập tài khoản này.</p><div class="grp" style="margin-top:18px"><button class="lgb red" type="button" id="lgo">Đăng xuất</button></div><p class="foot">Đăng xuất chỉ ngừng đồng bộ trên máy này; dữ liệu trên mạng vẫn còn.</p></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script>
 <script>
@@ -569,10 +574,11 @@ const shiftM=(m,k)=>{const[y,mm]=m.split('-').map(Number);return ymd(new Date(y,
 const LS='yle-the-v1';
 const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){return{}}};
 const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(recs))}catch(e){}};
-const sync=t=>{const e=$('#sync'),ok=t.startsWith('Đã đồng bộ');e.className=ok?'ok':'';e.title=t;e.innerHTML='<i></i><span></span>';e.querySelector('span').textContent=ok?'':t.replace(/ — .*/,'')};
+let who=(()=>{try{return localStorage.getItem('yle-who')||''}catch(e){return ''}})(),lastSync='';
+const sync=t=>{t=t||lastSync;lastSync=t;const e=$('#sync'),ok=t.startsWith('Đã đồng bộ');e.className=(ok?'ok':'')+(who?' named':'');e.title=(who?who+' — ':'')+t;e.innerHTML='<span></span><i></i>';e.querySelector('span').textContent=who||(ok?'':t.replace(/ — .*/,''));const st=document.getElementById('lgstat');if(st)st.textContent=t};
 function fail(e){if(e&&e.code==='invalid_argument'){col=null;sync('Chỉ lưu trên máy này (chưa có quyền ghi)')}else sync('Chưa lưu lên mạng — kiểm tra kết nối')}
-async function put(r,light){r.upd=Date.now();recs[r.id]=r;lsSave();light?renderTop():render();if(col){try{await col.doc(r.id).set(JSON.parse(JSON.stringify(r)))}catch(e){fail(e)}}}
-async function del(id){delete recs[id];lsSave();render();if(col){try{await col.doc(id).delete()}catch(e){fail(e)}}}
+async function put(r,light){r.upd=Date.now();recs[r.id]=r;if(typeof hist!=='undefined'&&hist[r.id])hist[r.id]=r;lsSave();light?renderTop():render();if(col){try{await col.doc(r.id).set(JSON.parse(JSON.stringify(r)))}catch(e){fail(e)}}}
+async function del(id){delete recs[id];if(typeof hist!=='undefined')delete hist[id];lsSave();render();if(col){try{await col.doc(id).delete()}catch(e){fail(e)}}}
 const nid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 let undo=null,tt;
@@ -711,7 +717,7 @@ document.addEventListener('pointerup',()=>{if(!ms)return;const t=ms;ms=null;canc
  t.c.style.transition='transform .3s cubic-bezier(.22,1,.36,1),opacity .3s';t.c.style.transform='';t.c.style.opacity='';setTimeout(()=>{t.c.style.transition=''},320)});
 document.addEventListener('pointercancel',()=>{if(ms){ms.c.style.transition='';ms.c.style.transform='';ms.c.style.opacity='';ms=null}});
 function peekHint(){try{const n=+(localStorage.getItem('yle-peek')||0);if(n>=2)return;const r=document.querySelector('#board .sw:not([hidden])');if(!r||!r.offsetParent)return;localStorage.setItem('yle-peek',n+1);setTimeout(()=>{r.classList.add('peek');setTimeout(()=>r.classList.remove('peek'),1700)},900)}catch(_){}}
-function render(){const q=$('#q').value.trim().toLowerCase();const all=Object.values(recs).filter(r=>r&&r.intent);summary(all);sjPanel(all);
+function render(){if(typeof col!=='undefined'&&col&&!showAll&&mon<CUT()&&(!histFrom||mon<histFrom)&&!allLoaded)setTimeout(()=>loadHist(mon),0);const q=$('#q').value.trim().toLowerCase();const all=Object.values(recs).filter(r=>r&&r.intent);summary(all);sjPanel(all);
 const f=all.filter(r=>(!q||[r.intent,r.name,r.note].join(' ').toLowerCase().includes(q)));
 const L=f.filter(r=>showAll?!r.done:pendIn(r,mon)).sort((a,b)=>mk(a).localeCompare(mk(b))||(a.date||'9999').localeCompare(b.date||'9999')||(a.created||0)-(b.created||0));
 const R=f.filter(r=>showAll?r.done:doneIn(r,mon)).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||'')||(b.doneTs||0)-(a.doneTs||0));
@@ -767,7 +773,7 @@ const recv=(showAll||mon===TODAY.slice(0,7))?TODAY:mon+'-01';
 const made=lines.map((t,i)=>({id:nid()+i,intent:t,name,amt,recv,date,note:'',done:false,created:now+i}));made.forEach(put);
 if(many)$('#am').value='';else{$('#ai').value='';$('#an').value='';$('#aa').value='';$('#ad').value='';$('#ai').focus()}
 toast('Đã thêm '+made.length+' ý lễ',()=>made.forEach(r=>del(r.id)))});
-$('#q').addEventListener('input',render);
+$('#q').addEventListener('input',()=>{if(col&&!allLoaded&&$('#q').value.trim())loadAll();render()});
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const r=b.dataset.seg==='R';$('#board').classList.toggle('segR',r);document.querySelectorAll('.seg [data-seg]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));openId=null;render()});
 const sheetOpen=o=>{$('#sheet').hidden=!o;$('#bbar').hidden=o;if(o)setTimeout(()=>(many?$('#am'):$('#ai')).focus(),120)};
 $('#fab').addEventListener('click',()=>sheetOpen(true));$('#shx').addEventListener('click',()=>sheetOpen(false));
@@ -776,7 +782,7 @@ $('#srch').addEventListener('click',()=>srchOpen(true));$('#qx').addEventListene
 $('#mp').addEventListener('click',()=>flipMonth(-1));
 $('#mn').addEventListener('click',()=>flipMonth(1));
 $('#mall').addEventListener('click',()=>{showAll=!showAll;if(!showAll)mon=TODAY.slice(0,7);render()});
-$('#tg').addEventListener('click',()=>{$('#tot').hidden=!$('#tot').hidden;$('#tg').classList.toggle('on',!$('#tot').hidden)});
+$('#tg').addEventListener('click',()=>{if(col&&!allLoaded)loadAll();$('#tot').hidden=!$('#tot').hidden;$('#tg').classList.toggle('on',!$('#tot').hidden)});
 $('#tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-m]');if(!tr)return;mon=tr.dataset.m;showAll=false;render();$('#ml').scrollIntoView({block:'start',behavior:'smooth'})});
 $('#cp').addEventListener('click',e=>{const b=e.currentTarget,rows=[['Ngày nhận','Ý lễ','Người xin','Trạng thái','Ngày dâng','Ghi chú']];let s=0;
 for(const r of Object.values(recs).filter(r=>r&&r.intent&&inMon(r)).sort((a,c)=>recvOf(a).localeCompare(recvOf(c))||(a.created||0)-(c.created||0))){s+=Number(r.amt)||0;rows.push([vs(recvOf(r)),r.intent,r.name||'',r.done?'Đã dâng':'Chưa dâng',r.doneAt?vs(r.doneAt):'',r.note||''])}
@@ -806,22 +812,48 @@ setTimeout(peekHint,600);
 recs=lsLoad();render();sync('Đang lưu trên trình duyệt này');
 /* ---- Đồng bộ Firebase ---- */
 let unsub=null;
-function attach(uid){const fs=firebase.firestore();const c=fs.collection('users').doc(uid).collection('items');col=c;let first=true;
- const t=setTimeout(()=>sync('Chưa kết nối được — dữ liệu có thể chưa mới nhất'),10000);
- unsub=c.onSnapshot({includeMetadataChanges:true},async s=>{
-  if(!s.metadata.fromCache){clearTimeout(t);sync(s.metadata.hasPendingWrites?'Đang lưu lên mạng…':'Đã đồng bộ ✓')}else if(!navigator.onLine)sync('Ngoại tuyến — sẽ tự đồng bộ khi có mạng');
-  if(s.metadata.fromCache&&s.empty)return;
-  if(first&&!s.metadata.fromCache){first=false;const have=new Set(s.docs.map(d=>d.id));const loc=Object.values(recs).filter(r=>!have.has(r.id));
-   if(loc.length){const bt=fs.batch();loc.forEach(r=>bt.set(c.doc(r.id),JSON.parse(JSON.stringify(r))));try{await bt.commit()}catch(e){fail(e)}}if(s.empty)return}
-  const o={};s.docs.forEach(d=>{o[d.id]=d.data()});recs=o;lsSave();render()},
- e=>{clearTimeout(t);col=null;sync('Mất đồng bộ — tạm lưu trên máy này')})}
+/* Tải theo nhu cầu: chỉ nghe "chưa dâng", "đã dâng 2 tháng gần nhất", "SJ 2 tháng gần nhất".
+   Lịch sử cũ hơn chỉ tải khi xem tháng cũ, mở Tổng hợp, tìm kiếm, hoặc sao lưu. */
+let live={a:{},b:{},c:{}},hist={},histFrom=null,allLoaded=false,histBusy=null;
+const CUT=()=>shiftM(TODAY.slice(0,7),-1);           // tháng trước
+function merge(){const o={};for(const k in hist)o[k]=hist[k];for(const g of ['c','b','a'])for(const k in live[g])o[k]=live[g][k];
+ for(const k in recs)if(!o[k]&&recs[k]&&recs[k]._pend)o[k]=recs[k];recs=o;lsSave();render()}
+function histNote(t){const e=$('#histnote');if(e){e.textContent=t||'';e.hidden=!t}}
+async function loadHist(fromM){ // tải các ý lễ đã dâng từ tháng fromM đến trước vùng đang nghe
+ if(!col||allLoaded)return;const stop=histFrom||CUT();if(fromM>=stop)return;
+ if(histBusy)await histBusy;if(histFrom&&fromM>=histFrom)return;
+ histBusy=(async()=>{histNote('Đang tải dữ liệu tháng cũ…');
+  try{const q=fromM==='0000-00'?col.where('doneAt','<',stop+'-01'):col.where('doneAt','>=',fromM+'-01').where('doneAt','<',stop+'-01');
+   const sn=await q.get();sn.docs.forEach(d=>{hist[d.id]=d.data()});
+   if(fromM==='0000-00'){const sj=await col.where('month','<',stop).get();sj.docs.forEach(d=>{hist[d.id]=d.data()});allLoaded=true}
+   else{const sj=await col.where('month','>=',fromM).where('month','<',stop).get();sj.docs.forEach(d=>{hist[d.id]=d.data()})}
+   histFrom=fromM;merge()}catch(e){}histNote('')})();await histBusy;histBusy=null}
+const loadAll=()=>loadHist('0000-00');
+function attach(uid){const fs=firebase.firestore();const c=fs.collection('users').doc(uid).collection('items');col=c;
+ live={a:{},b:{},c:{}};hist={};histFrom=null;allLoaded=false;
+ // giữ tạm dữ liệu cũ đã lưu trên máy để xem được ngay khi mất mạng
+ const cut=CUT();for(const r of Object.values(recs)){if(r&&((r.done&&(r.doneAt||'')<cut+'-01')||(r.kind==='sj'&&r.month<cut)))hist[r.id]=r}
+ const t=setTimeout(()=>sync('Chưa kết nối được — dữ liệu có thể chưa mới nhất'),10000);let got=0;
+ const on=(g,q)=>q.onSnapshot({includeMetadataChanges:true},s=>{
+   if(!s.metadata.fromCache){got|=({a:1,b:2,c:4})[g];if(got===7){clearTimeout(t);sync(s.metadata.hasPendingWrites?'Đang lưu lên mạng…':'Đã đồng bộ ✓')}}
+   else if(!navigator.onLine)sync('Ngoại tuyến — sẽ tự đồng bộ khi có mạng');
+   const o={};s.docs.forEach(d=>{o[d.id]=d.data()});live[g]=o;merge()},
+  e=>{clearTimeout(t);sync('Mất đồng bộ — tạm lưu trên máy này')});
+ const unA=on('a',c.where('done','==',false)),unB=on('b',c.where('doneAt','>=',cut+'-01')),unC=on('c',c.where('month','>=',cut));
+ unsub=()=>{unA();unB();unC()};
+ // lần đầu: nếu trên mạng trống mà máy đang có dữ liệu thì đưa lên
+ c.limit(1).get({source:'server'}).then(async sn=>{const loc=Object.values(recs).filter(r=>r&&r.id);if(sn.empty&&loc.length){
+   for(let i=0;i<loc.length;i+=400){const bt=fs.batch();loc.slice(i,i+400).forEach(r=>bt.set(c.doc(r.id),JSON.parse(JSON.stringify(r))));try{await bt.commit()}catch(e){fail(e);break}}}}).catch(()=>{});
+}
 function fbStart(){
  if(!window.firebase||!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey||/DAN_VAO/.test(FIREBASE_CONFIG.apiKey)){sync('Chỉ lưu trên máy này');return}
  try{firebase.initializeApp(FIREBASE_CONFIG);firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){sync('Chỉ lưu trên máy này');return}
  firebase.auth().onAuthStateChanged(u=>{if(unsub){unsub();unsub=null}col=null;
-  $('#lgout').hidden=!!u;$('#lgin').hidden=!u;$('#lgwho').textContent=u?u.email:'';
+  $('#lgout').hidden=!!u;$('#lgin').hidden=!u;$('#lgh').textContent=u?'Tài khoản':'Đồng bộ';$('#lgwho').textContent=u?u.email:'';
+  setWho(u?(u.displayName||''):'');$('#lgname').value=who;if(u&&!u.displayName&&!localStorage.getItem('yle-askname')){try{localStorage.setItem('yle-askname','1')}catch(e){}setTimeout(()=>{lgOpen(true);$('#lgname').focus()},600)}
   if(u){attach(u.uid)}else sync('Chưa đăng nhập — bấm để đồng bộ')});
 }
+function setWho(n){who=(n||'').trim();try{who?localStorage.setItem('yle-who',who):localStorage.removeItem('yle-who')}catch(e){}sync()}
 const VN={'auth/invalid-email':'Email chưa đúng.','auth/user-not-found':'Chưa có tài khoản với email này.','auth/wrong-password':'Sai mật khẩu.','auth/invalid-credential':'Email hoặc mật khẩu chưa đúng.','auth/invalid-login-credentials':'Email hoặc mật khẩu chưa đúng.','auth/email-already-in-use':'Email này đã có tài khoản — hãy bấm Đăng nhập.','auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự.','auth/network-request-failed':'Không có mạng.','auth/too-many-requests':'Thử quá nhiều lần, đợi một lát.'};
 const lgOpen=o=>{$('#login').hidden=!o;$('#bbar')&&($('#bbar').hidden=!!o);if(o)$('#lgmsg').textContent=''};
 $('#sync').addEventListener('click',()=>lgOpen(true));$('#acct').addEventListener('click',()=>lgOpen(true));$('#lgx').addEventListener('click',()=>lgOpen(false));
@@ -832,9 +864,10 @@ $('#lgf').addEventListener('submit',async e=>{e.preventDefault();const m=$('#lgm
  catch(er){m.textContent=VN[er.code]||('Lỗi: '+er.message)}});
 $('#lgr').addEventListener('click',async()=>{const m=$('#lgmsg'),em=$('#lge').value.trim();if(!em){m.textContent='Nhập email trước, rồi bấm lại.';return}
  try{await firebase.auth().sendPasswordResetEmail(em);m.textContent='Đã gửi thư đặt lại mật khẩu tới '+em+'.'}catch(er){m.textContent=VN[er.code]||er.message}});
-$('#lgo').addEventListener('click',async()=>{await firebase.auth().signOut();lgOpen(false)});
+$('#lgo').addEventListener('click',async()=>{await firebase.auth().signOut();setWho('');lgOpen(false)});
+{const f=$('#lgname'),save=async()=>{const v=f.value.trim().replace(/\s+/g,' ');if(v===who)return;setWho(v);try{const u=firebase.auth().currentUser;if(u)await u.updateProfile({displayName:v||null})}catch(e){}};f.addEventListener('change',save);f.addEventListener('blur',save);f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f.blur()}})}
 /* ---- Sao lưu / nhập ---- */
-$('#bk').addEventListener('click',()=>{const b=new Blob([JSON.stringify(recs,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='so-y-le-sao-luu-'+TODAY+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+$('#bk').addEventListener('click',async()=>{if(col&&!allLoaded)await loadAll();const b=new Blob([JSON.stringify(recs,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='so-y-le-sao-luu-'+TODAY+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 $('#rs').addEventListener('click',()=>$('#rsf').click());
 $('#rsf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(er){alert('Tệp không đọc được.');return}
  const list=Array.isArray(o)?o:Object.values(o);const ok=list.filter(r=>r&&r.id);const nw=ok.filter(r=>!recs[r.id]).length;
